@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A330-300 | AMM Document Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sidebar-w: 320px;
+    --header-h: 56px;
+    --bg: #f0f2f5;
+    --sidebar-bg: rgba(255,255,255,0.82);
+    --glass-border: rgba(255,255,255,0.85);
+    --accent: #2563eb;
+    --accent-soft: rgba(37,99,235,0.09);
+    --text: #1a2035;
+    --text-2: #4a5568;
+    --text-muted: #718096;
+    --hover: rgba(37,99,235,0.07);
+    --active-bg: rgba(37,99,235,0.12);
+    --active-border: #2563eb;
+    --shadow: 0 2px 20px rgba(100,120,160,0.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+  /* HEADER */
+  .header{
+    height:var(--header-h);flex-shrink:0;
+    background:rgba(240,242,245,0.92);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--glass-border);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;box-shadow:var(--shadow);z-index:200;
+  }
+  .header-left{display:flex;align-items:center;gap:12px;}
+  .logo-badge{background:linear-gradient(135deg,#2563eb,#6366f1);color:#fff;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:3px 9px;border-radius:5px;}
+  .header-title{font-size:14px;font-weight:600;}
+  .header-sub{font-size:11px;color:var(--text-muted);margin-top:1px;}
+  .header-nav{display:flex;gap:6px;}
+  .nav-btn{padding:5px 13px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--glass-border);background:var(--sidebar-bg);color:var(--text-2);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all .15s;}
+  .nav-btn:hover,.nav-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+  /* LAYOUT */
+  .layout{display:flex;flex:1;overflow:hidden;}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:var(--sidebar-w);flex-shrink:0;
+    background:var(--sidebar-bg);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-right:1px solid var(--glass-border);
+    display:flex;flex-direction:column;
+    box-shadow:2px 0 16px rgba(100,120,160,0.06);
+    z-index:100;
+  }
+  .sidebar-search{padding:10px 12px;border-bottom:1px solid rgba(0,0,0,0.06);}
+  .sidebar-search input{
+    width:100%;padding:7px 12px 7px 32px;border-radius:8px;
+    border:1.5px solid rgba(37,99,235,0.2);background:rgba(255,255,255,0.8);
+    font-size:12px;color:var(--text);outline:none;transition:border-color .2s;
+  }
+  .sidebar-search input:focus{border-color:var(--accent);}
+  .search-wrap{position:relative;}
+  .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text-muted);}
+  .sidebar-body{overflow-y:auto;flex:1;}
+  .sidebar-body::-webkit-scrollbar{width:4px;}
+  .sidebar-body::-webkit-scrollbar-track{background:transparent;}
+  .sidebar-body::-webkit-scrollbar-thumb{background:rgba(37,99,235,0.2);border-radius:2px;}
+
+  /* ATA GROUP */
+  .ata-group{border-bottom:1px solid rgba(0,0,0,0.05);}
+  .ata-header{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 12px;cursor:pointer;
+    transition:background .15s;user-select:none;
+  }
+  .ata-header:hover{background:var(--hover);}
+  .ata-icon{font-size:16px;flex-shrink:0;width:20px;text-align:center;}
+  .ata-label{flex:1;font-size:12px;font-weight:500;color:var(--text);line-height:1.3;}
+  .ata-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);font-weight:600;display:block;}
+  .ata-chevron{font-size:10px;color:var(--text-muted);flex-shrink:0;transition:transform .2s;}
+  .ata-chevron.open{transform:rotate(90deg);}
+  .ata-body{display:none;background:rgba(37,99,235,0.02);}
+
+  /* DOC ITEM */
+  .doc-item{
+    display:flex;align-items:flex-start;gap:7px;
+    padding:7px 12px 7px 36px;cursor:pointer;
+    transition:background .12s;border-left:2px solid transparent;
+  }
+  .doc-item:hover{background:var(--hover);}
+  .doc-item.active{background:var(--active-bg);border-left-color:var(--active-border);}
+  .doc-icon{font-size:12px;flex-shrink:0;margin-top:1px;opacity:.6;}
+  .doc-title{font-size:12px;color:var(--text-2);line-height:1.4;}
+  .doc-item.active .doc-title{color:var(--accent);font-weight:500;}
+  .doc-item.hidden{display:none;}
+  .ata-group.all-hidden{display:none;}
+
+  /* RESIZER */
+  .resizer{width:4px;background:transparent;cursor:col-resize;flex-shrink:0;transition:background .15s;}
+  .resizer:hover,.resizer.dragging{background:rgba(37,99,235,0.3);}
+
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+  /* WELCOME SCREEN */
+  .welcome{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#eef2ff 0%,#f0f4f8 50%,#e8f0fe 100%);
+    text-align:center;padding:40px;
+  }
+  .welcome-logo{font-size:64px;margin-bottom:20px;filter:drop-shadow(0 4px 16px rgba(37,99,235,0.2));}
+  .welcome h2{font-size:24px;font-weight:700;margin-bottom:8px;color:var(--text);}
+  .welcome h2 span{background:linear-gradient(135deg,#2563eb,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .welcome p{font-size:13px;color:var(--text-2);max-width:420px;line-height:1.6;}
+  .welcome-stats{display:flex;gap:16px;margin-top:24px;flex-wrap:wrap;justify-content:center;}
+  .stat-chip{background:rgba(255,255,255,0.75);backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-radius:30px;padding:7px 16px;font-size:12px;color:var(--text-2);box-shadow:var(--shadow);}
+  .stat-chip strong{color:var(--accent);}
+
+  /* PDF VIEWER BAR */
+  .viewer-bar{
+    height:40px;flex-shrink:0;
+    background:rgba(240,242,245,0.92);backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--glass-border);
+    display:none;align-items:center;gap:10px;padding:0 14px;
+    font-size:12px;color:var(--text-2);
+  }
+  .viewer-bar.show{display:flex;}
+  .viewer-bar .doc-path{flex:1;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .viewer-bar .open-btn{
+    padding:4px 12px;border-radius:6px;font-size:11px;font-weight:500;
+    background:var(--accent);color:#fff;border:none;cursor:pointer;
+    text-decoration:none;white-space:nowrap;
+  }
+
+  /* IFRAME */
+  #pdfFrame{flex:1;border:none;display:none;background:#525659;}
+  #pdfFrame.show{display:block;}
+
+  @media(max-width:640px){:root{--sidebar-w:260px;}.header-title{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-badge">A330</div>
+    <div>
+      <div class="header-title">Airbus A330-300 RR Trent 700 — AMM Document Library</div>
+      <div class="header-sub">Aircraft Maintenance Manual · 28 PDF Documents · 24 ATA Chapters</div>
+    </div>
+  </div>
+  <div class="header-nav">
+    <a class="nav-btn active" href="./A330_AMM_Library.html">📖 Library</a>
+    <a class="nav-btn" href="./A330_Knowledge.html">📚 Knowledge</a>
+    <a class="nav-btn" href="./A330_Quiz.html">🎯 Quiz</a>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sideSearch" placeholder="Search documents..." oninput="searchDocs(this.value)">
+      </div>
+    </div>
+    <div class="sidebar-body" id="sidebarBody">
+
+<!-- LEVEL 1 OVERVIEW -->
+<div class="ata-group" id="grpL1">
+  <div class="ata-header" onclick="toggleATA('L1')">
+    <span class="ata-icon">📋</span>
+    <span class="ata-label"><span class="ata-num">LEVEL 1</span> Overview Documents</span>
+    <span class="ata-chevron" id="chL1">▸</span>
+  </div>
+  <div class="ata-body" id="bodyL1">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/AIRFRAME (LEVEL1).pdf','l1_af')" id="l1_af"><span class="doc-icon">📄</span><span class="doc-title">Airframe (Level 1)</span></div>
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/AVIONICS (LEVEL1).pdf','l1_av')" id="l1_av"><span class="doc-icon">📄</span><span class="doc-title">Avionics (Level 1)</span></div>
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/GENERAL AC SYSTEMS (LEVEL1).pdf','l1_gs')" id="l1_gs"><span class="doc-icon">📄</span><span class="doc-title">General AC Systems (Level 1)</span></div>
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/POWER PLANT (LEVEL1).pdf','l1_pp')" id="l1_pp"><span class="doc-icon">📄</span><span class="doc-title">Power Plant (Level 1)</span></div>
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/00 - INTRODUCTION.pdf','ata00')" id="ata00"><span class="doc-icon">📄</span><span class="doc-title">ATA 00 — Introduction</span></div>
+  </div>
+</div>
+
+<!-- ATA 21 -->
+<div class="ata-group" id="grp21">
+  <div class="ata-header" onclick="toggleATA('21')">
+    <span class="ata-icon">❄️</span>
+    <span class="ata-label"><span class="ata-num">ATA 21</span> Air Conditioning</span>
+    <span class="ata-chevron" id="ch21">▸</span>
+  </div>
+  <div class="ata-body" id="body21">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/21 - AIR CONDITIONING.pdf','ata21')" id="ata21"><span class="doc-icon">📄</span><span class="doc-title">21 — Air Conditioning</span></div>
+  </div>
+</div>
+
+<!-- ATA 22 -->
+<div class="ata-group" id="grp22">
+  <div class="ata-header" onclick="toggleATA('22')">
+    <span class="ata-icon">✈️</span>
+    <span class="ata-label"><span class="ata-num">ATA 22</span> Auto Flight</span>
+    <span class="ata-chevron" id="ch22">▸</span>
+  </div>
+  <div class="ata-body" id="body22">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/22 - AUTO FLIGHT.pdf','ata22')" id="ata22"><span class="doc-icon">📄</span><span class="doc-title">22 — Auto Flight</span></div>
+  </div>
+</div>
+
+<!-- ATA 23 -->
+<div class="ata-group" id="grp23">
+  <div class="ata-header" onclick="toggleATA('23')">
+    <span class="ata-icon">📡</span>
+    <span class="ata-label"><span class="ata-num">ATA 23</span> Communications</span>
+    <span class="ata-chevron" id="ch23">▸</span>
+  </div>
+  <div class="ata-body" id="body23">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/23 - COMMUNICATIONS.pdf','ata23')" id="ata23"><span class="doc-icon">📄</span><span class="doc-title">23 — Communications</span></div>
+  </div>
+</div>
+
+<!-- ATA 24 -->
+<div class="ata-group" id="grp24">
+  <div class="ata-header" onclick="toggleATA('24')">
+    <span class="ata-icon">⚡</span>
+    <span class="ata-label"><span class="ata-num">ATA 24</span> Electrical Power</span>
+    <span class="ata-chevron" id="ch24">▸</span>
+  </div>
+  <div class="ata-body" id="body24">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/24 - ELECTRICAL POWER.pdf','ata24')" id="ata24"><span class="doc-icon">📄</span><span class="doc-title">24 — Electrical Power</span></div>
+  </div>
+</div>
+
+<!-- ATA 25 -->
+<div class="ata-group" id="grp25">
+  <div class="ata-header" onclick="toggleATA('25')">
+    <span class="ata-icon">🪑</span>
+    <span class="ata-label"><span class="ata-num">ATA 25</span> Equipment &amp; Furnishing</span>
+    <span class="ata-chevron" id="ch25">▸</span>
+  </div>
+  <div class="ata-body" id="body25">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/25 - EQUIPMENT  FURNISHING.pdf','ata25')" id="ata25"><span class="doc-icon">📄</span><span class="doc-title">25 — Equipment &amp; Furnishing</span></div>
+  </div>
+</div>
+
+<!-- ATA 26 -->
+<div class="ata-group" id="grp26">
+  <div class="ata-header" onclick="toggleATA('26')">
+    <span class="ata-icon">🔥</span>
+    <span class="ata-label"><span class="ata-num">ATA 26</span> Fire Protection</span>
+    <span class="ata-chevron" id="ch26">▸</span>
+  </div>
+  <div class="ata-body" id="body26">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/26 - FIRE PROTECTION.pdf','ata26')" id="ata26"><span class="doc-icon">📄</span><span class="doc-title">26 — Fire Protection</span></div>
+  </div>
+</div>
+
+<!-- ATA 27 -->
+<div class="ata-group" id="grp27">
+  <div class="ata-header" onclick="toggleATA('27')">
+    <span class="ata-icon">🕹️</span>
+    <span class="ata-label"><span class="ata-num">ATA 27</span> Flight Controls</span>
+    <span class="ata-chevron" id="ch27">▸</span>
+  </div>
+  <div class="ata-body" id="body27">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/27 - FLIGHT CONTROLS.pdf','ata27')" id="ata27"><span class="doc-icon">📄</span><span class="doc-title">27 — Flight Controls</span></div>
+  </div>
+</div>
+
+<!-- ATA 28 -->
+<div class="ata-group" id="grp28">
+  <div class="ata-header" onclick="toggleATA('28')">
+    <span class="ata-icon">⛽</span>
+    <span class="ata-label"><span class="ata-num">ATA 28</span> Fuel</span>
+    <span class="ata-chevron" id="ch28">▸</span>
+  </div>
+  <div class="ata-body" id="body28">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/28 - FUEL.pdf','ata28')" id="ata28"><span class="doc-icon">📄</span><span class="doc-title">28 — Fuel</span></div>
+  </div>
+</div>
+
+<!-- ATA 29 -->
+<div class="ata-group" id="grp29">
+  <div class="ata-header" onclick="toggleATA('29')">
+    <span class="ata-icon">🔧</span>
+    <span class="ata-label"><span class="ata-num">ATA 29</span> Hydraulic Power</span>
+    <span class="ata-chevron" id="ch29">▸</span>
+  </div>
+  <div class="ata-body" id="body29">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/29 - HYDRAULIC POWER.pdf','ata29')" id="ata29"><span class="doc-icon">📄</span><span class="doc-title">29 — Hydraulic Power</span></div>
+  </div>
+</div>
+
+<!-- ATA 30 -->
+<div class="ata-group" id="grp30">
+  <div class="ata-header" onclick="toggleATA('30')">
+    <span class="ata-icon">🧊</span>
+    <span class="ata-label"><span class="ata-num">ATA 30</span> Ice &amp; Rain Protection</span>
+    <span class="ata-chevron" id="ch30">▸</span>
+  </div>
+  <div class="ata-body" id="body30">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/30 - ICE AND RAIN PROTECTION.pdf','ata30')" id="ata30"><span class="doc-icon">📄</span><span class="doc-title">30 — Ice and Rain Protection</span></div>
+  </div>
+</div>
+
+<!-- ATA 31 -->
+<div class="ata-group" id="grp31">
+  <div class="ata-header" onclick="toggleATA('31')">
+    <span class="ata-icon">📊</span>
+    <span class="ata-label"><span class="ata-num">ATA 31</span> Indicating / Recording Systems</span>
+    <span class="ata-chevron" id="ch31">▸</span>
+  </div>
+  <div class="ata-body" id="body31">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/31 - INDICATING  RECORDING SYSTEMS.pdf','ata31')" id="ata31"><span class="doc-icon">📄</span><span class="doc-title">31 — Indicating &amp; Recording Systems</span></div>
+  </div>
+</div>
+
+<!-- ATA 32 -->
+<div class="ata-group" id="grp32">
+  <div class="ata-header" onclick="toggleATA('32')">
+    <span class="ata-icon">🛬</span>
+    <span class="ata-label"><span class="ata-num">ATA 32</span> Landing Gear</span>
+    <span class="ata-chevron" id="ch32">▸</span>
+  </div>
+  <div class="ata-body" id="body32">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/32 - LANDING GEAR.pdf','ata32')" id="ata32"><span class="doc-icon">📄</span><span class="doc-title">32 — Landing Gear</span></div>
+  </div>
+</div>
+
+<!-- ATA 33 -->
+<div class="ata-group" id="grp33">
+  <div class="ata-header" onclick="toggleATA('33')">
+    <span class="ata-icon">💡</span>
+    <span class="ata-label"><span class="ata-num">ATA 33</span> Lights</span>
+    <span class="ata-chevron" id="ch33">▸</span>
+  </div>
+  <div class="ata-body" id="body33">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/33 - LIGHTS.pdf','ata33')" id="ata33"><span class="doc-icon">📄</span><span class="doc-title">33 — Lights</span></div>
+  </div>
+</div>
+
+<!-- ATA 34 -->
+<div class="ata-group" id="grp34">
+  <div class="ata-header" onclick="toggleATA('34')">
+    <span class="ata-icon">🧭</span>
+    <span class="ata-label"><span class="ata-num">ATA 34</span> Navigation</span>
+    <span class="ata-chevron" id="ch34">▸</span>
+  </div>
+  <div class="ata-body" id="body34">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/34 - NAVIGATION.pdf','ata34')" id="ata34"><span class="doc-icon">📄</span><span class="doc-title">34 — Navigation</span></div>
+  </div>
+</div>
+
+<!-- ATA 35 -->
+<div class="ata-group" id="grp35">
+  <div class="ata-header" onclick="toggleATA('35')">
+    <span class="ata-icon">🫁</span>
+    <span class="ata-label"><span class="ata-num">ATA 35</span> Oxygen</span>
+    <span class="ata-chevron" id="ch35">▸</span>
+  </div>
+  <div class="ata-body" id="body35">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/35 - OXYGEN.pdf','ata35')" id="ata35"><span class="doc-icon">📄</span><span class="doc-title">35 — Oxygen</span></div>
+  </div>
+</div>
+
+<!-- ATA 36 -->
+<div class="ata-group" id="grp36">
+  <div class="ata-header" onclick="toggleATA('36')">
+    <span class="ata-icon">💨</span>
+    <span class="ata-label"><span class="ata-num">ATA 36</span> Pneumatic</span>
+    <span class="ata-chevron" id="ch36">▸</span>
+  </div>
+  <div class="ata-body" id="body36">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/36 - PNEUMATIC.pdf','ata36')" id="ata36"><span class="doc-icon">📄</span><span class="doc-title">36 — Pneumatic</span></div>
+  </div>
+</div>
+
+<!-- ATA 38 -->
+<div class="ata-group" id="grp38">
+  <div class="ata-header" onclick="toggleATA('38')">
+    <span class="ata-icon">💧</span>
+    <span class="ata-label"><span class="ata-num">ATA 38</span> Water/Waste</span>
+    <span class="ata-chevron" id="ch38">▸</span>
+  </div>
+  <div class="ata-body" id="body38">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/38 - WATERWASTE.pdf','ata38')" id="ata38"><span class="doc-icon">📄</span><span class="doc-title">38 — Water/Waste</span></div>
+  </div>
+</div>
+
+<!-- ATA 45 -->
+<div class="ata-group" id="grp45">
+  <div class="ata-header" onclick="toggleATA('45')">
+    <span class="ata-icon">🖥️</span>
+    <span class="ata-label"><span class="ata-num">ATA 45</span> Onboard Maintenance Systems</span>
+    <span class="ata-chevron" id="ch45">▸</span>
+  </div>
+  <div class="ata-body" id="body45">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/45 - ONBOARD MAINTENANCE SYSTEMS (OMS).pdf','ata45')" id="ata45"><span class="doc-icon">📄</span><span class="doc-title">45 — Onboard Maintenance Systems (OMS)</span></div>
+  </div>
+</div>
+
+<!-- ATA 46 -->
+<div class="ata-group" id="grp46">
+  <div class="ata-header" onclick="toggleATA('46')">
+    <span class="ata-icon">💻</span>
+    <span class="ata-label"><span class="ata-num">ATA 46</span> Information Systems</span>
+    <span class="ata-chevron" id="ch46">▸</span>
+  </div>
+  <div class="ata-body" id="body46">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/46 - INFORMATION SYSTEMS.pdf','ata46')" id="ata46"><span class="doc-icon">📄</span><span class="doc-title">46 — Information Systems</span></div>
+  </div>
+</div>
+
+<!-- ATA 47 -->
+<div class="ata-group" id="grp47">
+  <div class="ata-header" onclick="toggleATA('47')">
+    <span class="ata-icon">🧪</span>
+    <span class="ata-label"><span class="ata-num">ATA 47</span> Inert Gas System</span>
+    <span class="ata-chevron" id="ch47">▸</span>
+  </div>
+  <div class="ata-body" id="body47">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/47 - INERT GAZ SYSTEM.pdf','ata47')" id="ata47"><span class="doc-icon">📄</span><span class="doc-title">47 — Inert Gas System</span></div>
+  </div>
+</div>
+
+<!-- ATA 49 -->
+<div class="ata-group" id="grp49">
+  <div class="ata-header" onclick="toggleATA('49')">
+    <span class="ata-icon">⚙️</span>
+    <span class="ata-label"><span class="ata-num">ATA 49</span> Auxiliary Power Unit</span>
+    <span class="ata-chevron" id="ch49">▸</span>
+  </div>
+  <div class="ata-body" id="body49">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/49 - AUXILIARY POWER UNIT.pdf','ata49')" id="ata49"><span class="doc-icon">📄</span><span class="doc-title">49 — Auxiliary Power Unit</span></div>
+  </div>
+</div>
+
+<!-- ATA 51/52 -->
+<div class="ata-group" id="grp51">
+  <div class="ata-header" onclick="toggleATA('51')">
+    <span class="ata-icon">🏗️</span>
+    <span class="ata-label"><span class="ata-num">ATA 51/52</span> Structures &amp; Doors</span>
+    <span class="ata-chevron" id="ch51">▸</span>
+  </div>
+  <div class="ata-body" id="body51">
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/51 - STANDARD PRATICES AND STRUCTURES.pdf','ata51')" id="ata51"><span class="doc-icon">📄</span><span class="doc-title">51 — Standard Practices &amp; Structures</span></div>
+    <div class="doc-item" onclick="openDoc('A330 RR TRENT 700 AMM/52 - DOORS.pdf','ata52')" id="ata52"><span class="doc-icon">📄</span><span class="doc-title">52 — Doors</span></div>
+  </div>
+</div>
+
+<!-- QUESTION BANK -->
+<div class="ata-group" id="grpQB">
+  <div class="ata-header" onclick="toggleATA('QB')">
+    <span class="ata-icon">📝</span>
+    <span class="ata-label"><span class="ata-num">QUESTION BANK</span> CAAV &amp; Training</span>
+    <span class="ata-chevron" id="chQB">▸</span>
+  </div>
+  <div class="ata-body" id="bodyQB">
+    <div class="doc-item" onclick="openDoc('QUESTION BANK/CAAV QB A330 RR-T700.pdf','qb1')" id="qb1"><span class="doc-icon">📄</span><span class="doc-title">CAAV QB A330 RR-T700 (106 questions)</span></div>
+    <div class="doc-item" onclick="openDoc('QUESTION BANK/VACBI 330-300 - RR TRENT 700 QUESTION AND KEY.pdf','qb2')" id="qb2"><span class="doc-icon">📄</span><span class="doc-title">VACBI 330-300 — Question &amp; Key</span></div>
+  </div>
+</div>
+
+    </div><!-- /sidebar-body -->
+  </aside>
+
+  <!-- RESIZER -->
+  <div class="resizer" id="resizer"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="viewer-bar" id="viewerBar">
+      <span class="doc-path" id="viewerPath">—</span>
+      <a class="open-btn" id="openBtn" href="#" target="_blank">⤢ Open in new tab</a>
+    </div>
+
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-logo">✈️</div>
+      <h2>Airbus <span>A330-300</span> AMM Library</h2>
+      <p>Select a document from the sidebar to view it here. Use the search box to filter documents by name or ATA chapter.</p>
+      <div class="welcome-stats">
+        <div class="stat-chip">✈️ <strong>A330-300</strong> RR Trent 700</div>
+        <div class="stat-chip">📚 <strong>28</strong> PDF Documents</div>
+        <div class="stat-chip">📖 <strong>24</strong> ATA Chapters</div>
+        <div class="stat-chip">❓ <strong>106</strong> CAAV Questions</div>
+      </div>
+    </div>
+
+    <iframe id="pdfFrame" src="" title="PDF Viewer"></iframe>
+  </main>
+</div>
+
+<script>
+let currentActive = null;
+
+function toggleATA(id) {
+  const body = document.getElementById('body' + id);
+  const ch   = document.getElementById('ch' + id);
+  const open = getComputedStyle(body).display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  if (ch) ch.classList.toggle('open', !open);
+}
+
+// ─── R2 CONFIG ──────────────────────────────────────────────────────────────
+// Paste your Cloudflare R2 public bucket URL here (no trailing slash)
+// Example: const R2_BASE = 'https://pub-abc123def456.r2.dev';
+const R2_BASE = 'https://pub-d9df852286cd4feb8675dfcf27f6ae99.r2.dev';
+// ────────────────────────────────────────────────────────────────────────────
+
+function buildUrl(path) {
+  // Encode each path segment (handles spaces & special chars), keep slashes
+  return R2_BASE + '/' + path.split('/').map(encodeURIComponent).join('/');
+}
+
+function openDoc(path, itemId) {
+  if (currentActive) document.getElementById(currentActive)?.classList.remove('active');
+  currentActive = itemId;
+  document.getElementById(itemId)?.classList.add('active');
+
+  const frame   = document.getElementById('pdfFrame');
+  const bar     = document.getElementById('viewerBar');
+  const welcome = document.getElementById('welcomeScreen');
+  const fullUrl = buildUrl(path);
+
+  frame.src = fullUrl;
+  frame.className = 'show';
+  bar.className = 'viewer-bar show';
+  welcome.style.display = 'none';
+
+  document.getElementById('viewerPath').textContent = path;
+  document.getElementById('openBtn').href = fullUrl;
+}
+
+function searchDocs(q) {
+  const term = q.toLowerCase().trim();
+  document.querySelectorAll('.ata-group').forEach(grp => {
+    let anyVisible = false;
+    grp.querySelectorAll('.doc-item').forEach(item => {
+      const text = item.querySelector('.doc-title').textContent.toLowerCase();
+      const ataNum = grp.querySelector('.ata-num')?.textContent.toLowerCase() || '';
+      const match = !term || text.includes(term) || ataNum.includes(term);
+      item.classList.toggle('hidden', !match);
+      if (match) anyVisible = true;
+    });
+    grp.classList.toggle('all-hidden', !anyVisible);
+    if (term && anyVisible) {
+      const body = grp.querySelector('[id^="body"]');
+      if (body) body.style.display = 'block';
+      const ch = grp.querySelector('.ata-chevron');
+      if (ch) ch.classList.add('open');
+    }
+  });
+}
+
+// Resizer
+const resizer = document.getElementById('resizer');
+const sidebar = document.querySelector('.sidebar');
+let isResizing = false;
+resizer.addEventListener('mousedown', e => { isResizing = true; resizer.classList.add('dragging'); });
+document.addEventListener('mousemove', e => {
+  if (!isResizing) return;
+  const w = Math.max(200, Math.min(520, e.clientX));
+  sidebar.style.width = w + 'px';
+});
+document.addEventListener('mouseup', () => { isResizing = false; resizer.classList.remove('dragging'); });
+</script>
+</body>
+</html>

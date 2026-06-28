@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A330-300 | Aircraft Systems Knowledge</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #f0f2f5;
+    --glass-bg: rgba(255,255,255,0.65);
+    --glass-border: rgba(255,255,255,0.85);
+    --glass-shadow: 0 8px 32px rgba(100,120,160,0.12);
+    --accent: #2563eb;
+    --accent-soft: rgba(37,99,235,0.10);
+    --text-primary: #1a2035;
+    --text-secondary: #4a5568;
+    --text-muted: #718096;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --info: #6366f1;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #eef2ff 0%, #f0f4f8 40%, #e8f0fe 100%);
+    min-height: 100vh; color: var(--text-primary);
+  }
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(240,242,245,0.80);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.60);
+    padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+    height: 64px; box-shadow: 0 2px 20px rgba(100,120,160,0.08);
+  }
+  .header-logo { display: flex; align-items: center; gap: 12px; }
+  .logo-badge { background: linear-gradient(135deg, #2563eb, #6366f1); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; padding: 4px 10px; border-radius: 6px; }
+  .header-title { font-size: 15px; font-weight: 600; }
+  .header-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .nav-btn { padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-secondary); backdrop-filter: blur(10px); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
+  .nav-btn:hover, .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hero { text-align: center; padding: 60px 2rem 40px; position: relative; z-index: 1; }
+  .hero-tag { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; border: 1px solid rgba(37,99,235,0.2); margin-bottom: 16px; }
+  .hero h1 { font-size: 36px; font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
+  .hero h1 span { background: linear-gradient(135deg, #2563eb, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { font-size: 15px; color: var(--text-secondary); max-width: 560px; margin: 0 auto 30px; line-height: 1.6; }
+  .hero-stats { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .stat-pill { background: var(--glass-bg); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 40px; padding: 8px 20px; display: flex; align-items: center; gap: 8px; font-size: 13px; box-shadow: var(--glass-shadow); }
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .search-bar { max-width: 520px; margin: 0 auto 40px; position: relative; padding: 0 2rem; }
+  .search-bar input { width: 100%; padding: 12px 20px 12px 46px; border-radius: 12px; border: 1.5px solid var(--glass-border); background: var(--glass-bg); backdrop-filter: blur(16px); font-size: 14px; color: var(--text-primary); outline: none; box-shadow: var(--glass-shadow); transition: border-color .2s; }
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar .search-icon { position: absolute; left: 48px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 16px; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem 80px; position: relative; z-index: 1; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; margin-top: 32px; padding-left: 4px; }
+  .ata-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
+  .ata-card { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 16px; box-shadow: var(--glass-shadow); overflow: hidden; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+  .ata-card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(37,99,235,0.14); border-color: rgba(37,99,235,0.3); }
+  .card-header { padding: 18px 20px 14px; display: flex; align-items: flex-start; gap: 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.5); }
+  .ata-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .card-meta { flex: 1; }
+  .ata-number { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 3px; }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+  .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .card-toggle { font-size: 16px; color: var(--text-muted); margin-top: 4px; transition: transform .3s; }
+  .ata-card.open .card-toggle { transform: rotate(180deg); }
+  .card-body { padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height .4s ease, padding .3s; }
+  .ata-card.open .card-body { max-height: 2000px; padding: 16px 20px 20px; }
+  .key-points { margin-bottom: 14px; }
+  .key-points-title { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .key-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .key-list li { font-size: 13px; color: var(--text-secondary); line-height: 1.5; padding-left: 18px; position: relative; }
+  .key-list li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); font-size: 10px; top: 2px; }
+  .key-list li strong { color: var(--text-primary); font-weight: 600; }
+  .subsys-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .subsys-tag { background: rgba(37,99,235,0.07); border: 1px solid rgba(37,99,235,0.15); color: var(--accent); font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+  .alert-box { border-radius: 10px; padding: 10px 14px; margin-top: 10px; font-size: 12px; line-height: 1.5; display: flex; gap: 8px; }
+  .alert-box.warning { background: rgba(245,158,11,0.10); border: 1px solid rgba(245,158,11,0.25); color: #92400e; }
+  .alert-box.info { background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.20); color: #3730a3; }
+  .alert-box.success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.20); color: #065f46; }
+  .mini-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  .mini-table th { background: rgba(37,99,235,0.08); color: var(--accent); font-weight: 600; text-align: left; padding: 6px 10px; border-bottom: 1px solid rgba(37,99,235,0.15); }
+  .mini-table td { padding: 6px 10px; border-bottom: 1px solid rgba(0,0,0,0.05); color: var(--text-secondary); }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .color-blue   { background: linear-gradient(135deg,#dbeafe,#bfdbfe); }
+  .color-purple { background: linear-gradient(135deg,#ede9fe,#ddd6fe); }
+  .color-green  { background: linear-gradient(135deg,#d1fae5,#a7f3d0); }
+  .color-red    { background: linear-gradient(135deg,#fee2e2,#fecaca); }
+  .color-orange { background: linear-gradient(135deg,#ffedd5,#fed7aa); }
+  .color-teal   { background: linear-gradient(135deg,#ccfbf1,#99f6e4); }
+  .color-sky    { background: linear-gradient(135deg,#e0f2fe,#bae6fd); }
+  .color-pink   { background: linear-gradient(135deg,#fce7f3,#fbcfe8); }
+  .color-indigo { background: linear-gradient(135deg,#e0e7ff,#c7d2fe); }
+  .color-amber  { background: linear-gradient(135deg,#fef3c7,#fde68a); }
+  .color-lime   { background: linear-gradient(135deg,#ecfccb,#d9f99d); }
+  .color-cyan   { background: linear-gradient(135deg,#cffafe,#a5f3fc); }
+  .quiz-cta { background: linear-gradient(135deg,rgba(37,99,235,0.12),rgba(99,102,241,0.12)); border: 1px solid rgba(37,99,235,0.25); border-radius: 20px; padding: 36px; text-align: center; margin-top: 48px; backdrop-filter: blur(16px); }
+  .quiz-cta h2 { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+  .quiz-cta p { color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; }
+  .cta-btn { display: inline-block; background: linear-gradient(135deg,#2563eb,#6366f1); color: #fff; font-weight: 600; font-size: 14px; padding: 12px 30px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 20px rgba(37,99,235,0.35); transition: all .2s; }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,99,235,0.45); }
+  .bg-blob { position: fixed; border-radius: 50%; filter: blur(80px); opacity: .25; pointer-events: none; z-index: 0; }
+  .blob1 { width: 500px; height: 500px; background: #93c5fd; top: -150px; right: -100px; }
+  .blob2 { width: 400px; height: 400px; background: #c4b5fd; bottom: -100px; left: -80px; }
+  .ata-card.hidden { display: none; }
+  @media(max-width:640px) { .ata-grid { grid-template-columns: 1fr; } .hero h1 { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-badge">A330</div>
+    <div>
+      <div class="header-title">Airbus A330-300 RR Trent 700</div>
+      <div class="header-sub">Aircraft Maintenance Manual — Systems Knowledge Reference</div>
+    </div>
+  </div>
+  <nav style="display:flex;gap:8px">
+    <a class="nav-btn" href="./A330_AMM_Library.html">📖 Library</a>
+    <a class="nav-btn active" href="./A330_Knowledge.html">📚 Knowledge</a>
+    <a class="nav-btn" href="./A330_Quiz.html">🎯 Quiz</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">CAAV Type Training · A330-300 RB211-Trent 700</div>
+  <h1>A330-300 <span>Systems Knowledge</span></h1>
+  <p>Comprehensive AMM knowledge reference for all ATA chapters. Click any card to expand key points, system descriptions, and maintenance notes.</p>
+  <div class="hero-stats">
+    <div class="stat-pill"><div class="stat-dot"></div>24 ATA Chapters</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:#10b981"></div>RR Trent 700</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:#6366f1"></div>106 CAAV Questions</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:#f59e0b"></div>FBW Flight Controls</div>
+  </div>
+</div>
+
+<div class="search-bar">
+  <span class="search-icon">🔍</span>
+  <input type="text" placeholder="Search ATA chapters or keywords..." oninput="filterCards(this.value)">
+</div>
+
+<div class="container">
+  <div class="section-title">✈️ Powerplant</div>
+  <div class="ata-grid">
+
+    <!-- ATA 70-80 POWER PLANT -->
+    <div class="ata-card" data-tags="power plant trent 700 engine rr rolls royce fadec eec">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-red">🔴</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 70–80 · POWER PLANT</div>
+          <div class="card-title">RR Trent 700 Engine</div>
+          <div class="card-subtitle">RB211-Trent 700 — Triple spool, high bypass turbofan</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Engine Architecture</div>
+          <ul class="key-list">
+            <li><strong>Type:</strong> Triple spool, axial flow, high bypass ratio turbofan (RB211-Trent 700)</li>
+            <li><strong>LP Compressor (Fan):</strong> 1 stage, 26 wide-chord blades — N1 shaft</li>
+            <li><strong>IP Compressor:</strong> 8 stages — N2 shaft</li>
+            <li><strong>HP Compressor:</strong> 6 stages — N3 shaft</li>
+            <li><strong>Flat Rating:</strong> ISA +30°C (86°F)</li>
+            <li><strong>EPR:</strong> P50/P20 — calculated by EEC</li>
+            <li><strong>Bearing Chambers:</strong> 4 — Front, Internal Gearbox, HP/IP Turbine, LP Turbine</li>
+            <li><strong>Accessory Gearbox:</strong> Driven by HP (N3) rotor via tower shaft</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">🧠 FADEC / EEC</div>
+          <ul class="key-list">
+            <li><strong>Brain:</strong> EEC (Engine Electronic Controller) — full authority digital control</li>
+            <li><strong>EEC Power (&lt;8% N3):</strong> 115V AC aircraft bus via PCU</li>
+            <li><strong>EEC Power (&gt;8% N3):</strong> Dedicated Alternator (self-powered)</li>
+            <li><strong>De-energize:</strong> 5 minutes after engine shutdown on ground</li>
+            <li><strong>Input loss:</strong> Channel switches to other EEC channel</li>
+            <li><strong>OPU:</strong> Provides LP, IP, HP shaft overspeed protection</li>
+            <li><strong>DEP (Data Entry Plug):</strong> Stores engine F/H and F/C data — engine-specific</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">⛽ Fuel Control (ATA 73)</div>
+          <ul class="key-list">
+            <li><strong>Flow Regulation:</strong> MV (Metering Valve) in the FMU</li>
+            <li><strong>PRSOV:</strong> Pressure Regulating &amp; Shutoff Valve — controlled by EEC / Engine Master</li>
+            <li><strong>Engine Master Switch:</strong> Closes the PRSOV to stop fuel</li>
+            <li><strong>Fuel Spray Nozzles:</strong> 24 nozzles in combustion chamber</li>
+            <li><strong>FCOC:</strong> Fuel-Cooled Oil Cooler — fed by LP fuel</li>
+            <li><strong>Fuel Filter Clog:</strong> ΔP > 5 psi → switch closes → CLOG amber on ECAM EWD</li>
+            <li><strong>Fuel Flow Display:</strong> EWD (flow) + SD (used) — transmitter between FMU and HP filter</li>
+            <li><strong>Drain Collector Tank:</strong> Collects manifold fuel on shutdown</li>
+            <li><strong>Dump Valve:</strong> Closed during engine operation</li>
+            <li><strong>FOHE:</strong> Decreases oil temperature, increases fuel temperature</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">🔥 Ignition (ATA 74)</div>
+          <ul class="key-list">
+            <li><strong>Type:</strong> High voltage, high energy</li>
+            <li><strong>Config:</strong> 2 ignition units + 4 ignitor plugs + leads</li>
+            <li><strong>Supply:</strong> 115V 400Hz AC aircraft electrical system</li>
+            <li><strong>Location:</strong> Lower left side of core engine</li>
+            <li><strong>Continuous Ignition:</strong> Auto by EEC — e.g., Wing Anti-Ice selected ON, turbulence, icing</li>
+            <li><strong>EIVMU failure:</strong> PCU supply remains operational — EEC still controls ignition</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">💨 Compressor Airflow (ATA 75/76)</div>
+          <ul class="key-list">
+            <li><strong>VSV Actuators:</strong> 2 installed on engine (controlled by FMU via EEC)</li>
+            <li><strong>VIGV/VSV during start:</strong> Held closed until 8% N3</li>
+            <li><strong>IP Bleed Valves:</strong> 4 × IP8 bleed valves</li>
+            <li><strong>HP Bleed Valves:</strong> 4 × HP3 bleed valves</li>
+            <li><strong>During start:</strong> IP &amp; HP bleed valves held OPEN</li>
+            <li><strong>TIC (Turbine Impingement Cooling):</strong> Controls IP turbine blade tip clearance — actuated by HP3 air</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">📊 Engine Indicating (ATA 77)</div>
+          <ul class="key-list">
+            <li><strong>EWD displays:</strong> EPR actual, EPR limit, thrust limit mode, N1</li>
+            <li><strong>Cruise detent:</strong> CLIMB (CL) — normal cruise thrust setting</li>
+            <li><strong>EPR failure:</strong> Replaced by XX on EWD</li>
+            <li><strong>Vibration on SD:</strong> 3 indications (N1, N2, N3)</li>
+            <li><strong>Vibration transducer:</strong> LH side of fan case</li>
+            <li><strong>N3 speed (EEC):</strong> Via dedicated alternator signal</li>
+            <li><strong>EGT:</strong> 8 dual thermocouple assemblies</li>
+            <li><strong>T25:</strong> IP compressor entry temperature — used for engine condition monitoring</li>
+            <li><strong>Turbine Overheat:</strong> Measures cooling air temp on two sides of IP turbine disk</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">🔄 Thrust Reverser (ATA 78)</div>
+          <ul class="key-list">
+            <li><strong>Operation:</strong> Ground use only</li>
+            <li><strong>Actuation:</strong> Hydraulic — each half opens via hydraulic actuator</li>
+            <li><strong>Hold Open:</strong> 2 hold open rods per half</li>
+            <li><strong>Primary Lock:</strong> Mechanical</li>
+            <li><strong>Tertiary Lock:</strong> Hydraulic or electrical (in case of hydraulic loss)</li>
+            <li><strong>Control:</strong> EEC primary + 2nd &amp; 3rd protection layers (EIVMU, FCPC)</li>
+            <li><strong>Tertiary Lock:</strong> Controlled by EIVMU</li>
+            <li><strong>DCV Power:</strong> Controlled by EIVMU and EEC</li>
+            <li><strong>Inhibit:</strong> Move inhibit lever on Isolation Control Unit</li>
+            <li><strong>Ground Safety Switch:</strong> RH fan case</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">🛢️ Oil System (ATA 79)</div>
+          <ul class="key-list">
+            <li><strong>Oil Tank:</strong> LP compressor case, LH side</li>
+            <li><strong>Feeding:</strong> Gear-type pump</li>
+            <li><strong>Scavenge:</strong> 6 independent scavenge lines via scavenge pump</li>
+            <li><strong>Scavenge returns to:</strong> FOHE (then to tank)</li>
+            <li><strong>Centrifugal Breather:</strong> De-oils venting air</li>
+            <li><strong>Heat Management:</strong> AOHE (if required) and FOHE</li>
+            <li><strong>CLOG on ECAM:</strong> HP filter or scavenge filter clogged</li>
+            <li><strong>Low Oil ΔP:</strong> Pressure oil filter ΔP switch → signal to EIVMU</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">🚀 Starting (ATA 80)</div>
+          <ul class="key-list">
+            <li><strong>Starter:</strong> Pneumatic — air to N3 (HP) shaft</li>
+            <li><strong>Manual start:</strong> EEC opens SCV → air to turn N3 rotor</li>
+            <li><strong>EGT over-temp abort:</strong> During automatic start on ground only</li>
+            <li><strong>Shutdown:</strong> Engine Master Switch</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">🏗️ Engine Structure (ATA 71)</div>
+          <ul class="key-list">
+            <li><strong>Fan Cowl:</strong> 3 hinges, 4 latches (around LP compressor case)</li>
+            <li><strong>Fan Inlet STA:</strong> Station 2 (P20/T20 measurement)</li>
+            <li><strong>Fireseals:</strong> Front face and upper joint of each TR half</li>
+            <li><strong>Front Mount:</strong> Transmits vertical, side, and thrust loads to pylon</li>
+            <li><strong>Oil Fill Access:</strong> Left fan cowl sight-glass</li>
+            <li><strong>IDG Location:</strong> LH front face of external gearbox</li>
+            <li><strong>Fluid Connections:</strong> LH fan case; Electrical: RH fan case</li>
+            <li><strong>Engine Cooling:</strong> Zone 1 — ram air; Zones 2&amp;3 — LP compressor air</li>
+          </ul>
+        </div>
+        <div class="alert-box info">ℹ️ <span>All 106 CAAV official questions focus on ATA 70–80 (Power Plant). Prioritize engine architecture, FADEC, fuel control, thrust reverser, and oil system for the exam.</span></div>
+      </div>
+    </div>
+
+  </div><!-- /powerplant grid -->
+
+  <div class="section-title">🌡️ Aircraft Systems</div>
+  <div class="ata-grid">
+
+    <!-- ATA 21 -->
+    <div class="ata-card" data-tags="air conditioning ecs pack pressurization zone controller fmv fov ozone">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-sky">❄️</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 21 · ECS</div>
+          <div class="card-title">Air Conditioning &amp; Pressurization</div>
+          <div class="card-subtitle">Zone Temperature Control · PACK system · Pressurization</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>Controllers:</strong> 1 Zone Controller (ZCTU) + 2 Pack Controllers (PCTUs)</li>
+            <li><strong>PACKs:</strong> 2 air conditioning packs — each independently controlled</li>
+            <li><strong>Flow Control Valve (FCV):</strong> Butterfly type, pneumatically actuated</li>
+            <li><strong>Ozone Converter:</strong> Installed upstream of FCV — removes ozone from bleed air</li>
+            <li><strong>Bleed Air Source:</strong> Engine bleed or APU bleed (via pneumatic system)</li>
+            <li><strong>Zone Control:</strong> Cockpit, FWD cabin, AFT cabin — trim air valves for temp regulation</li>
+            <li><strong>Recirculation:</strong> Cabin air recirculated through HEPA filters and mixed with conditioned air</li>
+            <li><strong>Pressurization:</strong> OFVC (Outflow Valve) controls cabin differential pressure</li>
+          </ul>
+        </div>
+        <div class="alert-box success">✅ <span>Normal cruise: cabin altitude ≈ 6,000–8,000 ft at FL350–FL370. Cabin differential pressure max ≈ 8.6 PSI.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">FCV</span><span class="subsys-tag">Ozone Converter</span><span class="subsys-tag">Pack Controller</span><span class="subsys-tag">Zone Controller</span><span class="subsys-tag">OFVC</span><span class="subsys-tag">Safety Valve</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 22 -->
+    <div class="ata-card" data-tags="auto flight fmgs fcu autothrust autopilot flight director sidestick envelope protection">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-blue">✈️</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 22 · AUTO FLIGHT</div>
+          <div class="card-title">Auto Flight (FMGS)</div>
+          <div class="card-subtitle">Autopilot · Autothrust · Flight Management · Envelope Protection</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>FMGS:</strong> Flight Management and Guidance System — includes 2 FMGECs</li>
+            <li><strong>FCU:</strong> Flight Control Unit (glare shield) — crew selects AP/FD/ATHR modes</li>
+            <li><strong>Autopilot:</strong> Physically moves flight controls via flight control computers</li>
+            <li><strong>Flight Director:</strong> Displays guidance bars on PFD — no surface movement</li>
+            <li><strong>Autothrust (A/THR):</strong> Controlled by EEC via thrust lever position commands</li>
+            <li><strong>Sidestick priority:</strong> Both sticks additive; TAKEOVER pb overrides other pilot</li>
+            <li><strong>Envelope Protection:</strong> Alpha-prot, Alpha-max, high speed protection — FBW</li>
+            <li><strong>Thrust Levers:</strong> TOGA, FLEX/MCT, CL, IDLE, REV — no autothrottle in throttle</li>
+          </ul>
+        </div>
+        <div class="alert-box info">ℹ️ <span>A330 uses Fly-By-Wire (FBW) with ELAC/SEC/FAC computers. The autopilot engages via ELAC. FMGEC computes optimal profiles, predictions, and fuel planning.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">FMGEC</span><span class="subsys-tag">FCU</span><span class="subsys-tag">ELAC</span><span class="subsys-tag">SEC</span><span class="subsys-tag">FAC</span><span class="subsys-tag">MCDU</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 23 -->
+    <div class="ata-card" data-tags="communications vhf hf satcom cids cvr acars rmp amu">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-purple">📡</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 23 · COMMUNICATIONS</div>
+          <div class="card-title">Communications</div>
+          <div class="card-subtitle">VHF · HF · SATCOM · CIDS · CVR · ACARS</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>VHF:</strong> 3 VHF radios (VHF 1/2/3) — tuned via RMPs or MCDU</li>
+            <li><strong>HF:</strong> 2 HF radios for long-range communication</li>
+            <li><strong>SATCOM:</strong> Satellite communication via SKU (optional)</li>
+            <li><strong>RMP:</strong> Radio Management Panel — crew interface for frequency tuning</li>
+            <li><strong>AMU:</strong> Audio Management Unit — routes audio to/from all comm systems</li>
+            <li><strong>CIDS:</strong> Cabin Intercommunication Data System — PA, call, entertainment</li>
+            <li><strong>CVR:</strong> Cockpit Voice Recorder — 2-hour solid-state recording</li>
+            <li><strong>ACARS:</strong> Aircraft Communication Addressing and Reporting System</li>
+          </ul>
+        </div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">VHF 1/2/3</span><span class="subsys-tag">HF 1/2</span><span class="subsys-tag">RMP</span><span class="subsys-tag">AMU</span><span class="subsys-tag">CIDS</span><span class="subsys-tag">CVR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 24 -->
+    <div class="ata-card" data-tags="electrical power idr generator bus tru battery rat emergency">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-amber">⚡</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 24 · ELECTRICAL</div>
+          <div class="card-title">Electrical Power</div>
+          <div class="card-subtitle">AC Generation · DC Generation · Emergency Power</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>Main AC:</strong> 2 × IDG (Integrated Drive Generator) — 115/200V AC, 3-phase, 400Hz</li>
+            <li><strong>APU AC:</strong> APU Generator (APU GEN) — same rating as IDG</li>
+            <li><strong>Emergency AC:</strong> CSM/G (Constant Speed Motor/Generator) — powered by Blue hydraulic</li>
+            <li><strong>RAT:</strong> Ram Air Turbine — emergency hydraulic + electrical power (deploys auto)</li>
+            <li><strong>DC Power:</strong> TRUs (Transformer Rectifier Units) — convert AC to 28V DC</li>
+            <li><strong>Batteries:</strong> 2 × 24V NiCd batteries for emergency/backup</li>
+            <li><strong>AC Bus 1:</strong> IDG1; <strong>AC Bus 2:</strong> IDG2; <strong>AC ESS:</strong> Emergency essential</li>
+            <li><strong>External Power:</strong> GPU connector via external power contactor</li>
+          </ul>
+        </div>
+        <div class="alert-box warning">⚠️ <span>RAT deploys automatically when both engines fail in flight or AC bus voltage is lost. Provides Blue hydraulic pressure and emergency electrical power.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">IDG ×2</span><span class="subsys-tag">APU GEN</span><span class="subsys-tag">CSM/G</span><span class="subsys-tag">RAT</span><span class="subsys-tag">TRU ×3</span><span class="subsys-tag">Battery ×2</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 26 -->
+    <div class="ata-card" data-tags="fire protection detection engine apu cargo lavatory squib extinguisher loop">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-red">🔥</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 26 · FIRE PROTECTION</div>
+          <div class="card-title">Fire Protection</div>
+          <div class="card-subtitle">Engine Fire · APU Fire · Cargo Smoke · Lavatory</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>Detection:</strong> Electro-pneumatic type — helium gas + hydrogen-charged titanium sensing element</li>
+            <li><strong>Engine Fire:</strong> Dual detection loops per engine — 2 fire bottles each (2 shots per engine)</li>
+            <li><strong>APU Fire:</strong> Single loop + dedicated fire bottle — auto discharge on ground</li>
+            <li><strong>Cargo Smoke:</strong> Photoelectric detectors — manual crew activation for suppression</li>
+            <li><strong>Lavatory:</strong> Smoke detectors — auto halon discharge into waste bin</li>
+            <li><strong>Avionics Smoke:</strong> Photoelectric sensors — alert on ECAM</li>
+            <li><strong>Engine Fire P/B:</strong> Pressed → closes fuel, bleed, hydraulic, electrical to engine</li>
+            <li><strong>Squib:</strong> Single-use pyrotechnic valve opener for extinguisher discharge</li>
+          </ul>
+        </div>
+        <div class="alert-box warning">⚠️ <span>Engine fire detection uses dual-loop system. Both loops must agree for a fire warning OR either loop can trigger if set to single-loop mode. Fire bottles are non-reusable — replace after discharge.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">Dual Loop</span><span class="subsys-tag">2 Shots/Engine</span><span class="subsys-tag">APU Auto</span><span class="subsys-tag">Cargo Manual</span><span class="subsys-tag">Lavatory Auto</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 27 -->
+    <div class="ata-card" data-tags="flight controls fbw fly by wire elac sec fac sidestick spoilers slats flaps">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-indigo">🕹️</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 27 · FLIGHT CONTROLS</div>
+          <div class="card-title">Flight Controls (FBW)</div>
+          <div class="card-subtitle">Fly-By-Wire · ELAC/SEC/FAC · Sidestick · Slats/Flaps</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Primary Controls</div>
+          <ul class="key-list">
+            <li><strong>Sidestick:</strong> Transducer units (potentiometers) — electrical signals to ELAC/SEC</li>
+            <li><strong>Roll:</strong> Ailerons (ELAC) + Spoilers 2-5 (SEC)</li>
+            <li><strong>Pitch:</strong> Elevators (ELAC) + THS Trimmable Horizontal Stabilizer (SEC)</li>
+            <li><strong>Yaw:</strong> Rudder (FAC) — 2 actuators, SFCC for travel limit</li>
+            <li><strong>Computers:</strong> 2 × ELAC, 3 × SEC, 2 × FAC</li>
+            <li><strong>Sidestick Priority:</strong> Both additive — TAKEOVER pb gives sole authority</li>
+          </ul>
+        </div>
+        <div class="key-points">
+          <div class="key-points-title">🔑 Secondary Controls</div>
+          <ul class="key-list">
+            <li><strong>Slats:</strong> 5 per wing (SFCCs control via SFCC 1/2)</li>
+            <li><strong>Flaps:</strong> 4 positions — controlled via flap/slat handle</li>
+            <li><strong>Spoilers:</strong> 5 per wing — speed brake + roll assist + ground spoilers</li>
+            <li><strong>Control Laws:</strong> Normal Law (full envelope protection), Alternate, Direct</li>
+            <li><strong>Envelope Protection:</strong> Alpha-prot, load factor, high speed, bank angle</li>
+          </ul>
+        </div>
+        <div class="alert-box info">ℹ️ <span>A330 uses pure FBW — no direct mechanical link between sidestick and control surfaces. In Normal Law, the pilot commands load factor (g), not surface deflection.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">ELAC ×2</span><span class="subsys-tag">SEC ×3</span><span class="subsys-tag">FAC ×2</span><span class="subsys-tag">SFCC ×2</span><span class="subsys-tag">Normal Law</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 28 -->
+    <div class="ata-card" data-tags="fuel tanks wing center trim transfer feed pump jettison refuel">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-orange">⛽</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 28 · FUEL</div>
+          <div class="card-title">Fuel System</div>
+          <div class="card-subtitle">Wing Tanks · Center Tank · Trim Tank · Transfer · Refuel</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>Tanks:</strong> LH wing + RH wing + Center Tank (optional) + Trim Tank (aft)</li>
+            <li><strong>Feed:</strong> 2 boost pumps per wing tank — feed engines from wing tanks</li>
+            <li><strong>Center Transfer:</strong> Auto transfer from center to wing tanks in flight</li>
+            <li><strong>Trim Transfer:</strong> Fuel transferred to/from trim tank for CG management</li>
+            <li><strong>FCMC:</strong> Fuel Control and Monitoring Computer — automated fuel management</li>
+            <li><strong>Fuel Used:</strong> Displayed on SD via fuel flow integration</li>
+            <li><strong>Refuel:</strong> Single-point pressure refuel or open-port gravity refuel</li>
+            <li><strong>APU Feed:</strong> From LH wing or center tank via APU LP valve</li>
+            <li><strong>Jettison:</strong> Available on A330-200/A330-800 variant</li>
+          </ul>
+        </div>
+        <div class="alert-box success">✅ <span>Fuel sequence: Center tank transfers first until empty, then wing tanks feed. Trim tank transfers during cruise for CG optimization.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">FCMC</span><span class="subsys-tag">Wing Tanks</span><span class="subsys-tag">Center Tank</span><span class="subsys-tag">Trim Tank</span><span class="subsys-tag">2 Boost Pumps/Wing</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 29 -->
+    <div class="ata-card" data-tags="hydraulic green blue yellow edp acmp rat reservoir accumulator">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-green">🔧</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 29 · HYDRAULIC</div>
+          <div class="card-title">Hydraulic Power</div>
+          <div class="card-subtitle">Green · Blue · Yellow — 3 independent systems</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Three Hydraulic Systems</div>
+          <ul class="key-list">
+            <li><strong>Green:</strong> EDP1 (Engine 1) + ELEC pump — powers primary flight controls, LG, NWS, brakes</li>
+            <li><strong>Blue:</strong> ELEC pump + RAT (emergency) — powers spoilers, elevators, CSM/G</li>
+            <li><strong>Yellow:</strong> EDP2 (Engine 2) + ELEC pump + hand pump — powers brakes, cargo door, TR</li>
+            <li><strong>Pressure:</strong> 3,000 PSI — Skydrol LD4 or equivalent</li>
+            <li><strong>EDP:</strong> Engine Driven Pump — primary; ACMP (AC Motor Pump) — electric backup</li>
+            <li><strong>RAT:</strong> Deploys when Green + Yellow fail — powers Blue + emergency DC</li>
+            <li><strong>Pipe ID:</strong> Color-coded labels — Green=1, Blue=2, Yellow=3</li>
+          </ul>
+        </div>
+        <div class="mini-table">
+          <table class="mini-table">
+            <tr><th>System</th><th>Primary Pump</th><th>Key Consumers</th></tr>
+            <tr><td>Green</td><td>EDP 1</td><td>Ailerons, THS, NWS, LG, NB</td></tr>
+            <tr><td>Blue</td><td>ELEC / RAT</td><td>Elevators, Spoilers, CSM/G</td></tr>
+            <tr><td>Yellow</td><td>EDP 2</td><td>Rudder, TR, Cargo, AB</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 30 -->
+    <div class="ata-card" data-tags="ice rain protection wing anti ice engine nacelle probe windshield wiper detection">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-cyan">🧊</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 30 · ICE &amp; RAIN</div>
+          <div class="card-title">Ice &amp; Rain Protection</div>
+          <div class="card-subtitle">WAI · NAI · Probe Heat · Windshield · Ice Detection</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>Wing Anti-Ice (WAI):</strong> Hot bleed air to 3 slats per wing via piccolo tubes</li>
+            <li><strong>WAI Valves:</strong> 2 anti-ice control valves per wing — telescopic duct for slat movement</li>
+            <li><strong>Engine Nacelle Anti-Ice (NAI):</strong> Hot bleed air to engine intake leading edge</li>
+            <li><strong>Probe Heat:</strong> Electrical — pitot, static, AOA, TAT probes — always on in flight</li>
+            <li><strong>Windshield:</strong> Electrical heating + wipers for rain protection</li>
+            <li><strong>Ice Detection:</strong> 2 ice detectors — auto activate WAI/NAI recommendation</li>
+            <li><strong>Water/Potable:</strong> Electrical trace heating on water lines</li>
+          </ul>
+        </div>
+        <div class="alert-box warning">⚠️ <span>WAI uses bleed air — activating WAI increases bleed demand and may affect PACK performance. Slat movement accounted for by telescopic duct design.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">WAI (Bleed)</span><span class="subsys-tag">NAI (Bleed)</span><span class="subsys-tag">Probe Heat (Elec)</span><span class="subsys-tag">Windshield (Elec)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 31 -->
+    <div class="ata-card" data-tags="indicating recording ecam eis efis pfd nd ewd sd dfdrs acms fdr">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-blue">📊</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 31 · INDICATING</div>
+          <div class="card-title">Indicating / Recording Systems</div>
+          <div class="card-subtitle">ECAM · EIS · EFIS · FDR · QAR · ACMS</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>ECAM:</strong> Electronic Centralized Aircraft Monitor — displays system status and alerts</li>
+            <li><strong>EWD:</strong> Engine/Warning Display (upper ECAM) — engine params, warnings, memos</li>
+            <li><strong>SD:</strong> System Display (lower ECAM) — 12 system pages selectable</li>
+            <li><strong>DMCs:</strong> 3 Display Management Computers — drive EFIS/ECAM displays</li>
+            <li><strong>EFIS:</strong> 2 × PFD + 2 × ND per seat + standby instruments</li>
+            <li><strong>FDR:</strong> Flight Data Recorder — 25-hour solid-state, crash-protected</li>
+            <li><strong>CVR:</strong> 2-hour solid-state cockpit voice recorder</li>
+            <li><strong>ACMS:</strong> Aircraft Condition Monitoring System — trend monitoring</li>
+            <li><strong>Normal ECAM:</strong> Advisory in white; Caution in amber; Warning in red</li>
+          </ul>
+        </div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">EWD</span><span class="subsys-tag">SD ×12 pages</span><span class="subsys-tag">3 DMCs</span><span class="subsys-tag">FDR</span><span class="subsys-tag">ACMS</span><span class="subsys-tag">QAR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 32 -->
+    <div class="ata-card" data-tags="landing gear mlg nlg retraction extension brakes nws steering bscu">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-teal">🛬</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 32 · LANDING GEAR</div>
+          <div class="card-title">Landing Gear</div>
+          <div class="card-subtitle">MLG · NLG · Brakes · NWS · Free Fall</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>Config:</strong> Tricycle — 2 MLG (4-wheel bogies) + 1 NLG (2 wheels)</li>
+            <li><strong>Retraction:</strong> Green hydraulic — LGCIU 1/2 controls selector valves</li>
+            <li><strong>MLG Shortening:</strong> Shortening mechanism reduces length for gear bay</li>
+            <li><strong>Free Fall:</strong> Manual free-fall extension if Green hydraulic fails</li>
+            <li><strong>Normal Brakes:</strong> Green hydraulic — BSCU (Brake/Steering Control Unit)</li>
+            <li><strong>Alternate Brakes:</strong> Yellow hydraulic + accumulator</li>
+            <li><strong>Park/Emergency:</strong> Yellow accumulator — can apply parking brake without hydraulic</li>
+            <li><strong>Antiskid:</strong> BSCU — monitors wheel speed, prevents skid</li>
+            <li><strong>NWS:</strong> Controlled by BSCU — 2 steering modes (tiller: ±75°, pedals: ±6°)</li>
+            <li><strong>Brake Temp:</strong> BTMS monitors carbon brake temperature — TPIC display</li>
+          </ul>
+        </div>
+        <div class="alert-box info">ℹ️ <span>A330 MLG uses 4-wheel bogies (total 16 wheels). NLG has 2 wheels. Brake cooling fans available for rapid turnaround.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">LGCIU ×2</span><span class="subsys-tag">BSCU</span><span class="subsys-tag">Antiskid</span><span class="subsys-tag">NWS</span><span class="subsys-tag">Carbon Brakes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 34 -->
+    <div class="ata-card" data-tags="navigation adirs vhf vor dme ils gps tcas egpws radar mmr adiru">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-indigo">🧭</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 34 · NAVIGATION</div>
+          <div class="card-title">Navigation</div>
+          <div class="card-subtitle">ADIRS · ILS · VOR/DME · TCAS · EGPWS · WXR</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>ADIRS:</strong> 3 ADIRUs (Air Data &amp; Inertial Reference Units) — attitude, heading, air data</li>
+            <li><strong>ADC function:</strong> Airspeed, altitude, Mach, VS from pitot-static inputs</li>
+            <li><strong>IRS function:</strong> Attitude, heading, velocity from inertial sensors</li>
+            <li><strong>MMR:</strong> Multi Mode Receiver — ILS/GPS/MLS in one unit (2 installed)</li>
+            <li><strong>VOR/DME/ADF:</strong> Radio navigation — tuned via RMP or FMGEC</li>
+            <li><strong>TCAS:</strong> Traffic Collision Avoidance System — TA (advisory) and RA (resolution)</li>
+            <li><strong>EGPWS:</strong> Enhanced Ground Proximity Warning — terrain display on ND</li>
+            <li><strong>WXR:</strong> Weather Radar — 2 antennas, PWS (Predictive Windshear)</li>
+            <li><strong>Radio Altimeter:</strong> 2 × RA — 0–2,500 ft range</li>
+          </ul>
+        </div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">3 × ADIRU</span><span class="subsys-tag">2 × MMR</span><span class="subsys-tag">TCAS</span><span class="subsys-tag">EGPWS</span><span class="subsys-tag">WXR/PWS</span><span class="subsys-tag">2 × RA</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 36 -->
+    <div class="ata-card" data-tags="pneumatic bleed air engine apu ground supply crossbleed prv hp ip manifold">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-sky">💨</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 36 · PNEUMATIC</div>
+          <div class="card-title">Pneumatic System</div>
+          <div class="card-subtitle">Engine Bleed · APU Bleed · Crossbleed · Distribution</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>Sources:</strong> Engine bleed (HP/IP) + APU bleed + HP Ground Cart</li>
+            <li><strong>Crossbleed Valve (CBV):</strong> Normally CLOSED (dual engine) — each engine supplies own side</li>
+            <li><strong>CBV OPEN:</strong> One engine failed, APU supplying both sides</li>
+            <li><strong>HP/IP Transfer:</strong> Normal flight uses IP bleed; high altitude/low power switches to HP</li>
+            <li><strong>Pressure Regulation:</strong> FAV (Fan Air Valve) + PRV (Pressure Regulating Valve)</li>
+            <li><strong>Consumers:</strong> Air Conditioning (ATA 21) + Engine Starting + Wing Anti-Ice (ATA 30)</li>
+            <li><strong>Leak Detection:</strong> Dedicated overheat sensors along ducts — ECAM alert</li>
+            <li><strong>PRSOV (engine):</strong> Controls bleed supply from engine to aircraft pneumatic system</li>
+          </ul>
+        </div>
+        <div class="alert-box success">✅ <span>IP bleed is used in normal conditions (lower temperature, more fuel efficient). HP bleed only activates when IP pressure insufficient (high altitude, low N2).</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">IP Bleed (Normal)</span><span class="subsys-tag">HP Bleed (High Alt)</span><span class="subsys-tag">CBV</span><span class="subsys-tag">PRV</span><span class="subsys-tag">Leak Detection</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 49 -->
+    <div class="ata-card" data-tags="auxiliary power unit apu apuc pneumatic electrical start ground">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-green">⚙️</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 49 · APU</div>
+          <div class="card-title">Auxiliary Power Unit</div>
+          <div class="card-subtitle">Pneumatic · Electrical · Start · Shutdown</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+            <li><strong>Type:</strong> Single-shaft gas turbine — Honeywell GTCP 331-350 or equivalent</li>
+            <li><strong>APU Generator:</strong> 90 kVA — same voltage/frequency as IDG (115/200V, 400Hz)</li>
+            <li><strong>Bleed:</strong> Pneumatic output for engine starting and A/C on the ground</li>
+            <li><strong>Control:</strong> APUC (APU Controller) — fully automatic start/stop</li>
+            <li><strong>Ground Start:</strong> APU starts on battery or external power</li>
+            <li><strong>In-Flight:</strong> Can supply electricity (up to max altitude) and bleed if engines fail</li>
+            <li><strong>Fuel:</strong> Fed from LH wing or center tank via dedicated APU LP valve</li>
+            <li><strong>Oil:</strong> Self-contained oil system — check sight glass on APU</li>
+            <li><strong>Fire Protection:</strong> Single detection loop + 1 fire bottle (auto discharge on ground)</li>
+          </ul>
+        </div>
+        <div class="alert-box info">ℹ️ <span>APU can start on batteries alone — critical for cold-and-dark start. APUC manages the full start sequence and auto-shuts down on overtemp, overspeed, low oil pressure, or fire.</span></div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">90 kVA GEN</span><span class="subsys-tag">APUC</span><span class="subsys-tag">Pneumatic Bleed</span><span class="subsys-tag">Auto Fire Protection</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATA 45 -->
+    <div class="ata-card" data-tags="oms cms maintenance cmu mcdu bite lru test report">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="ata-icon color-purple">🖥️</div>
+        <div class="card-meta">
+          <div class="ata-number">ATA 45 · OMS/CMS</div>
+          <div class="card-title">Onboard Maintenance Systems</div>
+          <div class="card-subtitle">CFDS · BITE · Fault Reports · Data Loading</div>
+        </div>
+        <div class="card-toggle">⌄</div>
+      </div>
+      <div class="card-body">
+        <div class="key-points">
+          <div class="key-points-title">🔑 Key Points</div>
+          <ul class="key-list">
+          <li><strong>CFDS:</strong> Centralized Fault Display System — accessed via MCDU maintenance pages</li>
+          <li><strong>BITE:</strong> Built-In Test Equipment — all LRUs run self-test at power-on</li>
+          <li><strong>Fault Reports:</strong> Current faults, post-flight reports, ground report — via MCDU</li>
+          <li><strong>CMC:</strong> Central Maintenance Computer — stores faults from all systems</li>
+          <li><strong>ACMS:</strong> Aircraft Condition Monitoring System — trend monitoring, engine data</li>
+          <li><strong>Data Loading:</strong> DLCS (Data Loading and Configuration System) via ATSU</li>
+          <li><strong>Printer:</strong> Onboard printer for maintenance reports</li>
+          </ul>
+        </div>
+        <div class="subsys-grid">
+          <span class="subsys-tag">CFDS</span><span class="subsys-tag">CMC</span><span class="subsys-tag">ACMS</span><span class="subsys-tag">BITE</span><span class="subsys-tag">DLCS</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /systems grid -->
+
+  <div class="quiz-cta">
+    <h2>Ready to test your knowledge? 🎯</h2>
+    <p>Take the A330-300 systems quiz — 106 official CAAV questions covering Power Plant (ATA 70–80)</p>
+    <a class="cta-btn" href="./A330_Quiz.html">Start Quiz →</a>
+  </div>
+</div>
+
+<script>
+function toggleCard(header) {
+  const card = header.closest('.ata-card');
+  card.classList.toggle('open');
+}
+
+function filterCards(q) {
+  const term = q.toLowerCase().trim();
+  document.querySelectorAll('.ata-card').forEach(card => {
+    const tags = card.dataset.tags || '';
+    const title = card.querySelector('.card-title')?.textContent.toLowerCase() || '';
+    const num = card.querySelector('.ata-number')?.textContent.toLowerCase() || '';
+    const match = !term || tags.includes(term) || title.includes(term) || num.includes(term);
+    card.classList.toggle('hidden', !match);
+  });
+}
+</script>
+</body>
+</html>
